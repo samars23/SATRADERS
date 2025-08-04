@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Photography Carousel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            overflow: hidden;
+        }
+
+        .about-title {
+            font-size: 7.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            position: absolute;
+            top: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: "Arial Black", "Arial Bold", Arial, sans-serif;
+            background: linear-gradient(
+                to bottom,
+                rgb(8 42 123 / 35%) 30%,
+                rgb(255 255 255 / 0%) 76%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .carousel-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 450px;
+            position: relative;
+            perspective: 1000px;
+            margin-top: 80px;
+        }
+
+        .carousel-track {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .card {
+            position: absolute;
+            width: 280px;
+            height: 380px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .card.center {
+            z-index: 10;
+            transform: scale(1.1) translateZ(0);
+        }
+
+        .card.center img {
+            filter: none;
+        }
+
+        .card.left-2 {
+            z-index: 1;
+            transform: translateX(-400px) scale(0.8) translateZ(-300px);
+            opacity: 0.7;
+        }
+
+        .card.left-2 img {
+            filter: grayscale(100%);
+        }
+
+        .card.left-1 {
+            z-index: 5;
+            transform: translateX(-200px) scale(0.9) translateZ(-100px);
+            opacity: 0.9;
+        }
+
+        .card.left-1 img {
+            filter: grayscale(100%);
+        }
+
+        .card.right-1 {
+            z-index: 5;
+            transform: translateX(200px) scale(0.9) translateZ(-100px);
+            opacity: 0.9;
+        }
+
+        .card.right-1 img {
+            filter: grayscale(100%);
+        }
+
+        .card.right-2 {
+            z-index: 1;
+            transform: translateX(400px) scale(0.8) translateZ(-300px);
+            opacity: 0.7;
+        }
+
+        .card.right-2 img {
+            filter: grayscale(100%);
+        }
+
+        .card.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .member-info {
+            text-align: center;
+            margin-top: 40px;
+            transition: all 0.5s ease-out;
+        }
+
+        .member-name {
+            color: rgb(8, 42, 123);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .member-name::before,
+        .member-name::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            width: 100px;
+            height: 2px;
+            background: rgb(8, 42, 123);
+        }
+
+        .member-name::before {
+            left: -120px;
+        }
+
+        .member-name::after {
+            right: -120px;
+        }
+
+        .member-role {
+            color: #848696;
+            font-size: 1.5rem;
+            font-weight: 500;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 10px 0;
+            margin-top: -15px;
+            position: relative;
+        }
+        
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 60px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(8, 42, 123, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: rgb(8, 42, 123);
+            transform: scale(1.2);
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(8, 42, 123, 0.6);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+            border: none;
+            outline: none;
+            padding-bottom: 4px;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.left {
+            left: 20px;
+            padding-right: 3px;
+        }
+
+        .nav-arrow.right {
+            right: 20px;
+            padding-left: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .about-title {
+                font-size: 4.5rem;
+                top: 25px;
+            }
+
+            .carousel-container {
+                height: 350px; /* Adjusted height for mobile */
+                margin-top: 50px;
+            }
+            
+            .card {
+                width: 180px;
+                height: 250px;
+            }
+
+            .card.left-2 {
+                transform: translateX(-180px) scale(0.8) translateZ(-300px);
+            }
+
+            .card.left-1 {
+                transform: translateX(-90px) scale(0.9) translateZ(-100px);
+            }
+
+            .card.right-1 {
+                transform: translateX(90px) scale(0.9) translateZ(-100px);
+            }
+
+            .card.right-2 {
+                transform: translateX(180px) scale(0.8) translateZ(-300px);
+            }
+            
+            .nav-arrow.left,
+            .nav-arrow.right {
+                width: 30px;
+                height: 30px;
+                font-size: 1.2rem;
+            }
+
+            .nav-arrow.left {
+                left: 5px;
+            }
+
+            .nav-arrow.right {
+                right: 5px;
+            }
+            
+            .member-info {
+                margin-top: 20px;
+            }
+
+            .member-name {
+                font-size: 2rem;
+            }
+
+            .member-role {
+                font-size: 1rem;
+            }
+
+            .member-name::before,
+            .member-name::after {
+                width: 50px;
+            }
+
+            .member-name::before {
+                left: -70px;
+            }
+
+            .member-name::after {
+                right: -70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="about-title">Wedding Photography</h1>
+
+    <div class="carousel-container">
+        <button class="nav-arrow left" aria-label="Previous">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="carousel-track">
+            <div class="card" data-index="0">
+                <img src="https://i.pinimg.com/736x/2c/1d/76/2c1d762204a185fe69e48aebff654f20.jpg" alt="Pre-Wedding">
+            </div>
+            <div class="card" data-index="1">
+                <img src="https://i.pinimg.com/736x/9a/3c/0f/9a3c0f0906bc68f73df1acc7bffbad69.jpg" alt="Engagement">
+            </div>
+            <div class="card" data-index="2">
+                <img src="https://i.pinimg.com/736x/bc/02/25/bc02257f520e7bbdce5742542ba9267b.jpg" alt="Haldi">
+            </div>
+            <div class="card" data-index="3">
+                <img src="https://i.pinimg.com/736x/b2/5b/b0/b25bb078439269e056c8978c85ef43ca.jpg" alt="Sangeet">
+            </div>
+            <div class="card" data-index="4">
+                <img src="https://i.pinimg.com/1200x/96/06/0d/96060d353bd7d95e2fe86378f27b13e1.jpg" alt="Drone">
+            </div>
+            <div class="card" data-index="5">
+                <img src="https://i.pinimg.com/736x/15/15/10/151510bdc433575f0eac09d9362d6f4a.jpg" alt="Bridal Portraits">
+            </div>
+        </div>
+        <button class="nav-arrow right" aria-label="Next">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <div class="member-info">
+        <h2 class="member-name"></h2>
+        <p class="member-role"></p>
+    </div>
+
+    <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <script>
+        // Data for the carousel
+        const teamMembers = [
+            {
+                name: "Pre-Wedding Shoot",
+                role: "Capture the chemistry, candid moments, and love story before the big day in scenic or personalized locations."
+            },
+            {
+                name: "Engagement Shoot",
+                role: "Document the joy and excitement of your engagement in a stylish and memorable session."
+            },
+            {
+                name: "Haldi Ceremony",
+                role: "Bright, colorful, and full of energy—our lens catches every splash of turmeric and laughter."
+            },
+            {
+                name: "Sangeet & Musical Night",
+                role: "High-energy coverage of dances, fun, and family performances in cinematic style."
+            },
+            {
+                name: "Drone Wedding Photography",
+                role: "Aerial shots of venues, baraat, and ceremonies from stunning perspectives."
+            },
+            {
+                name: "Bridal Portraits",
+                role: "Elegantly styled portraits capturing the bride’s grace, beauty, and attire details."
+            }
+        ];
+
+        // Select all necessary DOM elements
+        const cards = document.querySelectorAll(".card");
+        const dots = document.querySelectorAll(".dot");
+        const memberName = document.querySelector(".member-name");
+        const memberRole = document.querySelector(".member-role");
+        const leftArrow = document.querySelector(".nav-arrow.left");
+        const rightArrow = document.querySelector(".nav-arrow.right");
+        
+        let currentIndex = 0; // The index of the currently active card
+        let isAnimating = false; // Flag to prevent rapid clicks
+
+        // Main function to update the carousel's state and appearance
+        function updateCarousel(newIndex) {
+            // Prevent function from running if an animation is already in progress
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // Calculate the new index, ensuring it wraps around
+            currentIndex = (newIndex + cards.length) % cards.length;
+
+            // Loop through each card and apply the correct CSS class
+            cards.forEach((card, i) => {
+                // Calculate the offset from the center card, with wrap-around
+                const offset = (i - currentIndex + cards.length) % cards.length;
+
+                // Remove all previous state classes
+                card.classList.remove(
+                    "center",
+                    "left-1",
+                    "left-2",
+                    "right-1",
+                    "right-2",
+                    "hidden"
+                );
+
+                // Add the new class based on the offset
+                if (offset === 0) {
+                    card.classList.add("center");
+                } else if (offset === 1) {
+                    card.classList.add("right-1");
+                } else if (offset === 2) {
+                    card.classList.add("right-2");
+                } else if (offset === cards.length - 1) {
+                    card.classList.add("left-1");
+                } else if (offset === cards.length - 2) {
+                    card.classList.add("left-2");
+                } else {
+                    card.classList.add("hidden");
+                }
+            });
+
+            // Update the navigation dots to reflect the current card
+            dots.forEach((dot, i) => {
+                dot.classList.toggle("active", i === currentIndex);
+            });
+
+            // Fade out the text content before updating it
+            memberName.style.opacity = "0";
+            memberRole.style.opacity = "0";
+
+            // Update the text content after a short delay for a fade effect
+            setTimeout(() => {
+                memberName.textContent = teamMembers[currentIndex].name;
+                memberRole.textContent = teamMembers[currentIndex].role;
+                memberName.style.opacity = "1";
+                memberRole.style.opacity = "1";
+            }, 300);
+
+            // Reset the animating flag after the animation duration (0.8s from CSS)
+            setTimeout(() => {
+                isAnimating = false;
+            }, 800);
+        }
+
+        // Event listener for the left arrow button
+        leftArrow.addEventListener("click", () => {
+            updateCarousel(currentIndex - 1);
+        });
+
+        // Event listener for the right arrow button
+        rightArrow.addEventListener("click", () => {
+            updateCarousel(currentIndex + 1);
+        });
+
+        // Event listeners for the navigation dots
+        dots.forEach((dot, i) => {
+            dot.addEventListener("click", () => {
+                updateCarousel(i);
+            });
+        });
+
+        // Event listeners for the cards to make them the center card
+        cards.forEach((card, i) => {
+            card.addEventListener("click", () => {
+                updateCarousel(i);
+            });
+        });
+
+        // Event listener for keyboard navigation
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") {
+                updateCarousel(currentIndex - 1);
+            } else if (e.key === "ArrowRight") {
+                updateCarousel(currentIndex + 1);
+            }
+        });
+
+        // Touch event handling for mobile swipe gestures
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener("touchstart", (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener("touchend", (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left
+                    updateCarousel(currentIndex + 1);
+                } else {
+                    // Swipe right
+                    updateCarousel(currentIndex - 1);
+                }
+            }
+        }
+
+        // Initialize the carousel on page load
+        updateCarousel(0);
+    </script>
+</body>
+</html>
